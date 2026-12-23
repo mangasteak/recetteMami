@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Les Recettes de Mami</title>
+    <meta name="description" content="Toutes les recettes de Mami, simplement.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="#" class="logo" aria-label="Les Recettes de Mami — Accueil" onclick="showPage('accueil'); return false;">
+                <span class="logo-icon" aria-hidden="true">🍽️</span>
+                <span class="logo-text">Les Recettes<span class="logo-accent"> de Mami</span></span>
+            </a>
+
+            <nav class="main-nav" aria-label="Navigation principale">
+                <button class="nav-btn btn btn-outline" onclick="showPage('accueil')">🏠 Accueil</button>
+                <button id="btn-add-nav" class="nav-btn btn btn-primary" onclick="startWizard()">+ Nouvelle recette</button>
+            </nav>
+
+            <button class="nav-voice" id="btn-voice-home" aria-label="Créer une recette à la voix" title="Créer une recette à la voix">
+                <span aria-hidden="true">🎙️</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== PAGE D'ACCUEIL ==================== -->
+    <section id="accueil" class="page active" aria-labelledby="home-heading">
+        <div class="container home-container">
+            <div class="hero">
+                <h1 class="hero-title">Bienvenue chez Mami</h1>
+                <p class="hero-subtitle">Tes recettes méritent d'être conservées pour toujours. Toutes tes recettes, avec tout mon amour. Je t'aime Mami.</p>
+            </div>
+
+            <div class="home-actions">
+                <button id="btn-add-home" class="btn btn-primary btn-hero" onclick="startWizard()">➕ Ajouter une recette</button>
+            </div>
+
+            <!-- Panneau de création vocale (masqué par défaut) -->
+            <section id="voice-result" class="voice-panel hidden" aria-labelledby="voice-heading">
+                <div class="container">
+                    <button class="btn-voice-close" id="btn-close-voice" aria-label="Fermer le panneau vocal" onclick="toggleVoicePanel(false)">✕</button>
+                    <h2 id="voice-heading" class="voice-title">Création vocale</h2>
+                    <p class="voice-subtitle">Dites votre recette, je la transforme en fiche.</p>
+
+                    <div class="voice-controls">
+                        <button class="btn btn-primary" id="btn-start-voice">🎙️ Démarrer l'enregistrement</button>
+                        <button class="btn btn-outline" id="btn-stop-voice" hidden>⏹️ Arrêter</button>
+                    </div>
+
+                    <div class="voice-status" id="voice-status" hidden role="status" aria-live="polite">
+                        <div class="voice-pulse" aria-hidden="true"></div>
+                        <span>En écoute… Parlez maintenant.</span>
+                    </div>
+
+                    <div class="voice-transcript" id="voice-transcript" hidden>
+                        <label for="voice-text">Votre texte (modifiable) :</label>
+                        <textarea id="voice-text" rows="3" placeholder="Votre dicter apparaîtra ici…"></textarea>
+                        <button class="btn btn-outline btn-sm" id="btn-retry-voice">🔄 Réessayer</button>
+                    </div>
+
+                    <div class="voice-recipe-preview" id="voice-recipe-preview" hidden>
+                        <div id="voice-recipe-content"></div>
+                        <div class="voice-actions">
+                            <button class="btn btn-primary" id="btn-use-voice-recipe">✨ Utiliser cette recette dans l'assistant</button>
+                            <button class="btn btn-outline" id="btn-retry-voice-top">🔄 Re-dicter</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="home-recipes">
+                <div class="section-header">
+                    <h2 id="home-heading" class="section-title">Vos dernières recettes</h2>
+                    <p id="recipes-count" class="section-subtitle"></p>
+                </div>
+
+                <!-- Barre de filtres par catégorie -->
+                <div class="category-filters" aria-label="Filtrer par catégorie">
+                    <button class="filter-btn filter-active" data-category="all">Tout afficher</button>
+                    <button class="filter-btn" data-category="Entrée">Entrée</button>
+                    <button class="filter-btn" data-category="Plat principal">Plat principal</button>
+                    <button class="filter-btn" data-category="Dessert">Dessert</button>
+                    <button class="filter-btn" data-category="Boisson">Boisson</button>
+                </div>
+
+                <div id="home-recipe-list" class="recipes-grid">
+                    <!-- Les recettes s'affichent ici -->
+                </div>
+                <div id="home-empty" class="empty-state hidden">
+                    <div class="empty-icon" aria-hidden="true">📖</div>
+                    <h3>Votre carnet est vide</h3>
+                    <p>Ajoutez votre première recette en cliquant sur le bouton ci-dessus.</p>
+                    <button id="btn-add-empty" class="btn btn-primary" onclick="startWizard()">+ Ajouter ma première recette</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== WIZARD : AJOUT DE RECETTE ==================== -->
+    <section id="wizard" class="page hidden" aria-labelledby="wizard-heading">
+        <div class="container wizard-container">
+            <button class="btn btn-outline btn-back" onclick="showPage('accueil')">← Retour à l'accueil</button>
+
+            <!-- Barre de progression -->
+            <div class="progress-bar" aria-label="Progression du formulaire">
+                <div class="progress-step active" data-step="1" aria-current="step">1</div>
+                <div class="progress-step" data-step="2">2</div>
+                <div class="progress-step" data-step="3">3</div>
+                <div class="progress-step" data-step="4">4</div>
+                <div class="progress-step" data-step="5">5</div>
+                <div class="progress-step" data-step="6">6</div>
+            </div>
+            <p class="progress-text" id="progress-text">Étape 1 sur 6 : Nom de la recette</p>
+
+            <!-- Contenu des étapes -->
+            <form id="recipe-form" class="recipe-form" novalidate>
+
+                <!-- ÉTAPE 1 : Nom -->
+                <div class="wizard-step step-1" data-step="1">
+                    <h2 class="step-title" id="wizard-heading">Quel est le nom de votre recette ?</h2>
+                    <p class="step-help">Ex: Tarte aux pommes, Gratin dauphinois, Clafoutis…</p>
+                    <div class="form-group">
+                        <label for="title">Nom de la recette</label>
+                        <input type="text" id="title" required placeholder="Tapez le nom de la recette ici" aria-required="true">
+                    </div>
+                </div>
+
+                <!-- ÉTAPE 2 : Ingrédients -->
+                <div class="wizard-step step-2 hidden" data-step="2">
+                    <h2 class="step-title">Quels ingrédients faut-il ?</h2>
+                    <p class="step-help">Ajoutez un ingrédient à la fois.</p>
+                    <div class="ingredients-container" id="ingredients-container">
+                        <div class="input-row">
+                            <input type="text" class="ingredient-input" placeholder="Ex: 3 pommes golden">
+                            <button type="button" class="btn-remove-item" aria-label="Supprimer cet ingrédient">✕</button>
+                        </div>
+                    </div>
+                    <button type="button" id="btn-add-ingredient" class="btn-add-item">➕ Ajouter un ingrédient</button>
+                    <input type="hidden" id="ingredients-field">
+                </div>
+
+                <!-- ÉTAPE 3 : Étapes de préparation -->
+                <div class="wizard-step step-3 hidden" data-step="3">
+                    <h2 class="step-title">Comment préparer la recette ?</h2>
+                    <p class="step-help">Décrivez chaque étape, une par une.</p>
+                    <div class="steps-container" id="steps-container">
+                        <div class="step-row">
+                            <span class="step-number">1</span>
+                            <input type="text" class="step-input" placeholder="Ex: Préchauffer le four à 180°C">
+                            <button type="button" class="btn-remove-item" aria-label="Supprimer cette étape">✕</button>
+                        </div>
+                    </div>
+                    <button type="button" id="btn-add-step" class="btn-add-item">➕ Ajouter une étape</button>
+                    <input type="hidden" id="steps-field">
+                </div>
+
+                <!-- ÉTAPE 4 : Temps et catégorie -->
+                <div class="wizard-step step-4 hidden" data-step="4">
+                    <h2 class="step-title">Temps et catégorie</h2>
+                    <p class="step-help">Combien de temps faut-il pour préparer ?</p>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="time">Temps de préparation</label>
+                            <div class="time-input-wrapper">
+                                <input type="number" id="time" min="0" placeholder="0">
+                                <span class="time-suffix">minutes</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Catégorie</label>
+                            <select id="category">
+                                <option value="Entrée">Entrée</option>
+                                <option value="Plat principal">Plat principal</option>
+                                <option value="Dessert">Dessert</option>
+                                <option value="Boisson">Boisson</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ÉTAPE 5 : Photo (optionnel) -->
+                <div class="wizard-step step-5 hidden" data-step="5">
+                    <h2 class="step-title">Une photo de votre recette ?</h2>
+                    <p class="step-help">C'est optionnel. Importez une photo depuis votre appareil ou collez un lien.</p>
+
+                    <div class="form-group">
+                        <label for="image">Lien vers la photo (URL)</label>
+                        <input type="url" id="image" placeholder="https://exemple.com/photo.jpg">
+                    </div>
+
+                    <div class="image-import">
+                        <label class="image-pick-btn" for="image-file">
+                            📷 Choisir une photo depuis l'appareil
+                        </label>
+                        <input type="file" id="image-file" accept="image/*" hidden>
+
+                        <div id="image-preview" class="image-preview hidden">
+                            <img id="image-preview-img" src="" alt="Aperçu de la photo">
+                            <button type="button" id="image-remove" class="image-remove" aria-label="Supprimer la photo">✕</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Boutons de navigation du wizard -->
+                <div class="wizard-actions">
+                    <button type="button" id="btn-prev" class="btn btn-outline">← Précédent</button>
+                    <button type="button" id="btn-next" class="btn btn-primary">Suivant →</button>
+                    <button type="submit" id="btn-save" class="btn btn-success">✅ Enregistrer la recette</button>
+                    <button type="button" id="btn-cancel-wizard" class="btn btn-ghost">Annuler</button>
+                </div>
+                <input type="hidden" id="recipe-id">
+            </form>
+        </div>
+    </section>
+
+    <!-- ==================== DÉTAIL D'UNE RECETTE ==================== -->
+    <section id="detail" class="page hidden" aria-labelledby="detail-heading">
+        <div class="container">
+            <button id="btn-back-detail" class="btn btn-outline btn-back">← Retour à l'accueil</button>
+
+            <article class="detail-card card" aria-labelledby="detail-title">
+                <div class="detail-media">
+                    <img id="detail-image" alt="Photo de la recette" class="detail-image">
+                    <div id="detail-placeholder" class="detail-placeholder">🍽️</div>
+                </div>
+
+                <div class="detail-content">
+                    <div class="detail-header">
+                        <h1 id="detail-title" class="detail-title"></h1>
+                        <div class="detail-meta">
+                            <span id="detail-category" class="meta-item"></span>
+                            <span id="detail-time" class="meta-item"></span>
+                        </div>
+                    </div>
+
+                    <div class="detail-columns">
+                        <div class="detail-column">
+                            <h3 class="detail-section-title">📝 Ingrédients</h3>
+                            <ul id="detail-ingredients" class="ingredients-list checklist"></ul>
+                        </div>
+                        <div class="detail-column detail-column-steps">
+                            <h3 class="detail-section-title">👩‍🍳 Préparation</h3>
+                            <ul id="detail-steps" class="steps-list"></ul>
+                        </div>
+                    </div>
+
+                    <div class="detail-actions">
+                        <button id="btn-print" class="btn btn-outline">🖨️ Imprimer cette recette</button>
+                        <button id="btn-edit-detail" class="btn btn-outline">Modifier</button>
+                        <button id="btn-delete-detail" class="btn btn-danger">Supprimer</button>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- ==================== MESSAGE DE CONFIRMATION / ERREUR ==================== -->
+    <div id="message" class="message hidden" role="alert" aria-live="polite"></div>
+
+    <!-- ==================== OVERLAY DE CHARGEMENT ==================== -->
+    <div id="loading-overlay" class="loading-overlay hidden" role="status" aria-live="polite">
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <p class="loading-text">Chargement en cours…</p>
+    </div>
+
+    <!-- ==================== PIED DE PAGE ==================== -->
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <span class="logo-icon" aria-hidden="true">🍽️</span>
+                <span>Les Recettes de Mami</span>
+            </div>
+            <p class="footer-text">Fait avec ❤️ pour partager le plaisir de cuisiner, simplement.</p>
+            <p class="footer-text small">© 2026 — Conçu pour être lisible par tous.</p>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/logger.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
